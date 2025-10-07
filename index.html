@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTask - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-color: #4f46e5; /* Indigo-600 */
+            --background-color: #f9fafb; /* Gray-50 */
+            --card-background: #ffffff;
+            --text-primary: #111827; /* Gray-900 */
+            --text-secondary: #6b7280; /* Gray-500 */
+            --border-color: #e5e7eb; /* Gray-200 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-primary);
+        }
+        .soft-shadow {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        }
+        .form-input-group:focus-within {
+            box-shadow: 0 0 0 2px var(--brand-color);
+            transform: scale(1.02);
+        }
+        .btn-primary {
+            background-color: var(--brand-color);
+            transition: all 0.2s ease-in-out;
+            transform: translateY(0);
+            box-shadow: 0 4px 10px rgb(79 70 229 / 0.2);
+        }
+        .btn-primary:hover {
+            background-color: #4338ca; /* Indigo-700 */
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(79 70 229 / 0.3);
+        }
+        .btn-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 5px rgb(79 70 229 / 0.2);
+        }
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+        .fade-out-down { animation: fadeOutDown 0.5s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOutDown {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(10px); }
+        }
+        .tab-active {
+            color: var(--brand-color);
+            border-bottom: 2px solid var(--brand-color);
+        }
+        .skeleton-card::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.2) 20%, rgba(255,255,255,0.5) 60%, rgba(255,255,255,0));
+            animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+        
+        #loader { transition: opacity 0.3s ease; }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--brand-color);
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="loader" class="fixed inset-0 bg-white/80 backdrop-blur-sm flex items-center justify-center z-[100]">
+        <div class="spinner" role="status" aria-label="Memuat..."></div>
+    </div>
+
+    <div id="login-panel" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-sm fade-in-up">
+            <div class="text-center mb-8">
+                <svg class="mx-auto h-12 w-auto text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+                <h1 class="text-3xl font-bold text-gray-800 mt-4">EduTask</h1>
+                <p class="text-gray-500 mt-1">Sistem Pengumpulan Tugas Modern (Offline)</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl soft-shadow">
+                <form id="login-form">
+                    <div class="space-y-6">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-gray-600 mb-1">Username</label>
+                            <div class="form-input-group flex items-center bg-gray-100 rounded-xl p-3 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+                                <input type="text" id="username" name="username" class="w-full bg-transparent focus:outline-none text-sm placeholder-gray-400" placeholder="Masukkan username" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-600 mb-1">Password</label>
+                             <div class="form-input-group flex items-center bg-gray-100 rounded-xl p-3 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                                <input type="password" id="password" name="password" class="w-full bg-transparent focus:outline-none text-sm placeholder-gray-400" placeholder="Masukkan password" required>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="login-error" class="text-red-500 text-sm mt-4 text-center h-4"></p>
+                    <button type="submit" class="w-full btn-primary text-white font-semibold py-3 rounded-xl mt-8">Masuk</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container" class="hidden">
+        <div class="container mx-auto p-4 md:p-6 lg:p-8 max-w-7xl">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+                <div>
+                     <h1 class="text-3xl font-bold text-gray-800">Dasbor Anda</h1>
+                     <p id="welcome-message" class="text-gray-500"></p>
+                </div>
+                <button id="logout-btn" class="flex items-center space-x-2 px-4 py-2 bg-white text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors mt-4 sm:mt-0 border border-gray-200">
+                    <span>Keluar</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" transform="rotate(45 10 10)" /></svg>
+                </button>
+            </header>
+
+            <main id="app-content"></main>
+        </div>
+    </div>
+
+    <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 hidden z-50">
+        <!-- Modals will be populated here -->
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATABASE LOKAL ---
+            let allUsers = [];
+            let allTugas = [];
+            
+            // --- DATA AWAL (SEEDING) ---
+            function seedData() {
+                allUsers = [
+                    {nama: "Budi Santoso", role: "siswa", username: "siswa", id: 1, password: '123'},
+                    {nama: "Siti Aminah", role: "siswa", username: "siti.aminah", id: 2, password: '123'},
+                    {nama: "Ibu Indah, S.Pd.", role: "guru", username: "guru", id: 101, password: '123'},
+                    {nama: "Admin Sekolah", role: "admin", username: "admin", id: 999, password: '123'}
+                ];
+                allTugas = [
+                    { id: 1, siswaId: 1, judul: "Esai Sejarah Kemerdekaan", mapel: "Sejarah", deadline: new Date(new Date().getTime() + 3 * 24 * 60 * 60 * 1000), status: "Belum Dikerjakan", file: null, namaSiswa: "Budi Santoso", nilai: null, komentarGuru: null },
+                    { id: 2, siswaId: 2, judul: "Laporan Praktikum Kimia", mapel: "Kimia", deadline: new Date(new Date().getTime() - 1 * 24 * 60 * 60 * 1000), status: "Terkirim", file: { name: "Praktikum_Kimia_Siti.pdf", url: "#" }, namaSiswa: "Siti Aminah", nilai: null, komentarGuru: null },
+                    { id: 3, siswaId: 1, judul: "Algoritma Bubble Sort", mapel: "Informatika", deadline: new Date(new Date().getTime() + 5 * 24 * 60 * 60 * 1000), status: "Terkirim", file: { name: "Algo_Budi.zip", url: "#" }, namaSiswa: "Budi Santoso", nilai: null, komentarGuru: null }
+                ];
+            }
+
+            // --- VARIABEL STATUS APLIKASI ---
+            let currentUser = null;
+            let currentSiswaTugas = [];
+            let currentFilter = 'Semua';
+            let currentSearch = '';
+
+            // --- ELEMEN DOM ---
+            const loader = document.getElementById('loader');
+            const loginPanel = document.getElementById('login-panel');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            const appContainer = document.getElementById('app-container');
+            const logoutBtn = document.getElementById('logout-btn');
+            const welcomeMessage = document.getElementById('welcome-message');
+            const appContent = document.getElementById('app-content');
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            
+            // --- FUNGSI BANTU (HELPERS) ---
+            const showLoader = () => loader.classList.remove('hidden');
+            const hideLoader = () => loader.classList.add('hidden');
+            const formatTanggal = date => date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            const openModal = (modalHTML) => {
+                modalBackdrop.innerHTML = modalHTML;
+                modalBackdrop.classList.remove('hidden');
+                const modalElement = modalBackdrop.firstElementChild;
+                if (modalElement) {
+                    modalElement.classList.remove('hidden');
+                    modalElement.classList.add('fade-in-up');
+                }
+            };
+
+            const closeModal = () => {
+                const modalElement = modalBackdrop.firstElementChild;
+                if (modalElement) {
+                    modalElement.classList.add('fade-out-down');
+                    modalElement.classList.remove('fade-in-up');
+                    setTimeout(() => {
+                        modalBackdrop.classList.add('hidden');
+                        modalBackdrop.innerHTML = '';
+                    }, 300);
+                }
+            };
+            
+            const renderSkeleton = (count = 3) => Array(count).fill('').map(() => `<div class="relative w-full h-32 p-4 overflow-hidden bg-gray-200 rounded-2xl skeleton-card"><div class="h-6 w-3/4 bg-gray-300 rounded"></div><div class="h-4 w-1/2 bg-gray-300 rounded mt-3"></div><div class="absolute bottom-4 right-4 h-10 w-24 bg-gray-300 rounded-lg"></div></div>`).join('');
+            const renderEmptyState = () => `<div class="text-center py-16 fade-in-up col-span-full"><svg class="mx-auto h-24 w-24 text-gray-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 17.25v-.228a4.5 4.5 0 00-.12-1.03l-2.268-9.64a3.375 3.375 0 00-3.285-2.65H7.88a3.375 3.375 0 00-3.285 2.65l-2.268 9.64a4.5 4.5 0 00-.12 1.03v.228m15.45-1.5H6.25m15.45 0v7.5a2.25 2.25 0 01-2.25 2.25H6.25a2.25 2.25 0 01-2.25-2.25v-7.5m15.45 0l-3.281-9.375a.75.75 0 00-1.329-.302l-4.068 7.42a.75.75 0 01-1.329 0l-4.068-7.42a.75.75 0 00-1.329.302L4.5 15.75m15.45 0v.228" /></svg><h3 class="mt-4 text-lg font-medium text-gray-900">Tidak ada tugas ditemukan</h3><p class="mt-1 text-sm text-gray-500">Coba ubah filter atau kata kunci pencarian Anda.</p></div>`;
+            const debounce = (func, delay) => { let timeout; return (...args) => { clearTimeout(timeout); timeout = setTimeout(() => func(...args), delay); }; };
+
+            // --- FUNGSI RENDER UTAMA ---
+
+            function refreshUI() {
+                if (!currentUser) return;
+                showView(currentUser.role);
+            }
+
+            const handleFilterAndSearch = (sourceData) => sourceData.filter(t => (currentFilter === 'Semua' || t.status === currentFilter) && (!currentSearch || t.judul.toLowerCase().includes(currentSearch.toLowerCase()) || t.mapel.toLowerCase().includes(currentSearch.toLowerCase())));
+
+            const renderFilteredSiswaTugas = () => {
+                const finalData = handleFilterAndSearch(currentSiswaTugas);
+                renderSiswaView(finalData);
+            };
+            
+            const renderSiswaView = (filteredData) => {
+                const listContainer = document.getElementById('task-list-container');
+                if (!listContainer) return;
+                
+                const content = filteredData.length > 0 ? filteredData.map(tugas => {
+                            const isLate = new Date() > tugas.deadline && tugas.status !== 'Dinilai';
+                            let statusInfo;
+                            switch(tugas.status) {
+                                case 'Belum Dikerjakan': statusInfo = { text: 'Belum Dikerjakan', color: 'yellow', icon: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>` }; break;
+                                case 'Terkirim': statusInfo = { text: 'Terkirim', color: 'blue', icon: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>` }; break;
+                                case 'Dinilai': statusInfo = { text: 'Sudah Dinilai', color: 'green', icon: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"></path></svg>` }; break;
+                            }
+                            return `<div class="fade-in-up bg-white p-6 rounded-2xl soft-shadow flex flex-col justify-between border-t-4 ${isLate ? 'border-red-500' : `border-indigo-500`}"><div class="flex-grow">
+                                        <div class="flex justify-between items-start mb-2"><h3 class="text-lg font-bold text-gray-800">${tugas.judul}</h3><span class="flex items-center gap-1.5 bg-${statusInfo.color}-100 text-${statusInfo.color}-800 text-xs font-medium px-2 py-1 rounded-full" aria-label="Status tugas: ${statusInfo.text}">${statusInfo.icon} ${statusInfo.text}</span></div>
+                                        <p class="text-sm text-gray-500">Mapel: ${tugas.mapel}</p>
+                                        <p class="text-sm text-gray-500 mt-1">Batas Waktu: <span class="${isLate ? 'text-red-600 font-semibold' : ''}">${formatTanggal(tugas.deadline)}</span></p>
+                                    </div><div class="mt-6">
+                                        ${tugas.komentarGuru ? `<div class="mb-4 pt-4 border-t border-gray-100 text-xs"><p class="font-medium text-gray-800">Masukan Guru:</p><p class="text-gray-600 italic">"${tugas.komentarGuru}"</p></div>` : ''}
+                                        ${tugas.status === 'Belum Dikerjakan' ? `<button data-id="${tugas.id}" class="btn-unggah w-full btn-primary px-5 py-2.5 text-white text-sm font-medium rounded-xl">Unggah Tugas</button>` : ''}
+                                        ${tugas.status === 'Dinilai' ? `<div class="text-center bg-green-50 text-green-700 p-2 rounded-lg"><p class="text-xs">NILAI AKHIR</p><p class="text-2xl font-bold">${tugas.nilai}</p></div>` : ''}
+                                    </div></div>`;
+                        }).join('') : renderEmptyState();
+                listContainer.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${content}</div>`;
+            };
+
+            const renderGuruView = (tugasList) => {
+                 appContent.innerHTML = `<div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold">Tugas Terkumpul</h2><button id="btn-tambah-tugas" class="btn-primary flex items-center space-x-2 text-white text-sm font-medium px-4 py-2 rounded-xl">+ Buat Tugas Baru</button></div><div class="space-y-4">${tugasList.length > 0 ? tugasList.map(tugas => `<div class="bg-white p-5 rounded-2xl soft-shadow transition-all hover:shadow-lg"><div class="flex flex-col md:flex-row justify-between items-start"><div class="flex-grow">
+                                        <h3 class="text-lg font-semibold text-gray-800">${tugas.judul}</h3>
+                                        <p class="text-sm text-gray-500 mt-1">Siswa: <b>${tugas.namaSiswa}</b> | Mapel: ${tugas.mapel}</p>
+                                    </div><div class="mt-4 md:mt-0 flex items-center space-x-4 flex-shrink-0">
+                                        ${tugas.status === 'Terkirim' ? `<span class="bg-orange-100 text-orange-800 text-xs font-medium px-2.5 py-1 rounded-full">Perlu Diperiksa</span><button data-id="${tugas.id}" data-nama="${tugas.namaSiswa}" data-judul="${tugas.judul}" data-file="${tugas.file?.name || ''}" class="btn-komentar px-5 py-2 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700">Periksa</button>` : `<div class="text-right flex items-center space-x-3"><p class="text-3xl font-bold text-green-600">${tugas.nilai}</p> <button data-id="${tugas.id}" data-nama="${tugas.namaSiswa}" data-judul="${tugas.judul}" data-nilai="${tugas.nilai}" data-komentar="${tugas.komentarGuru || ''}" data-file="${tugas.file?.name || ''}" class="btn-komentar text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-md hover:bg-gray-200">Ubah</button></div>`}
+                                    </div></div></div>`).join('') : renderEmptyState()}</div>`;
+            };
+            
+            const renderAdminView = (tugasList, usersList) => {
+                const adminContent = document.getElementById('admin-content');
+                if (!adminContent) return;
+
+                const activeTab = document.querySelector('.admin-tab.tab-active')?.dataset.view || 'users';
+
+                if (activeTab === 'users') {
+                    const renderUserList = (role) => {
+                        const usersOfRole = usersList.filter(u => u.role === role);
+                        if (usersOfRole.length === 0) return `<p class="text-sm text-gray-500 p-4 text-center">Belum ada pengguna.</p>`;
+                        
+                        return `<div class="bg-white rounded-2xl soft-shadow overflow-hidden">
+                                    <table class="w-full text-sm text-left">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="p-4 font-semibold text-gray-600">Nama</th>
+                                                <th class="p-4 font-semibold text-gray-600">Username</th>
+                                                <th class="p-4 font-semibold text-gray-600 text-right">Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200">
+                                            ${usersOfRole.map(user => `
+                                                <tr>
+                                                    <td class="p-4 font-medium text-gray-900">${user.nama}</td>
+                                                    <td class="p-4 text-gray-500">${user.username}</td>
+                                                    <td class="p-4 text-right">
+                                                        <button data-id="${user.id}" class="btn-edit-pengguna text-indigo-600 hover:text-indigo-800 text-xs font-semibold mr-3">Edit</button>
+                                                        <button data-id="${user.id}" class="btn-ubah-password text-indigo-600 hover:text-indigo-800 text-xs font-semibold">Ubah Password</button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>`;
+                    };
+
+                    adminContent.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800">Daftar Guru</h3><button id="btn-tambah-guru" class="btn-primary flex items-center space-x-2 text-white text-sm font-medium px-4 py-2 rounded-xl">+ Tambah Guru</button></div>${renderUserList('guru')}</div>
+                        <div><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800">Daftar Siswa</h3><button id="btn-tambah-siswa" class="btn-primary flex items-center space-x-2 text-white text-sm font-medium px-4 py-2 rounded-xl">+ Tambah Siswa</button></div>${renderUserList('siswa')}</div>
+                    </div>`;
+                } else {
+                    adminContent.innerHTML = `<h2 class="text-xl font-bold text-gray-800 mb-4">Aktivitas Pengumpulan Tugas</h2><div class="space-y-4">${tugasList.length > 0 ? tugasList.map(tugas => `<div class="bg-white p-5 rounded-2xl soft-shadow"><div class="flex flex-col md:flex-row justify-between items-start"><div class="flex-grow"><h3 class="text-lg font-semibold text-gray-800">${tugas.judul}</h3><p class="text-sm text-gray-500 mt-1">Siswa: <b>${tugas.namaSiswa}</b> | Mapel: ${tugas.mapel}</p></div><div class="mt-4 md:mt-0 flex items-center space-x-4 flex-shrink-0"><span class="bg-${tugas.status === 'Dinilai' ? 'green' : 'orange'}-100 text-${tugas.status === 'Dinilai' ? 'green' : 'orange'}-800 text-xs font-medium px-2.5 py-1 rounded-full">${tugas.status === 'Dinilai' ? 'Sudah Dinilai' : 'Perlu Diperiksa'}</span></div></div></div>`).join('') : renderEmptyState()}</div>`;
+                }
+            };
+
+            const showView = (role) => {
+                appContainer.classList.remove('hidden');
+                appContainer.classList.add('fade-in-up');
+                welcomeMessage.textContent = `Selamat datang, ${currentUser.nama}!`;
+
+                if (role === 'siswa') {
+                    showSiswaDashboard();
+                    currentSiswaTugas = allTugas.filter(t => t.siswaId === currentUser.id);
+                    renderFilteredSiswaTugas();
+                } else if (role === 'guru') {
+                    const tugasTerkumpul = allTugas.filter(t => ["Terkirim", "Dinilai"].includes(t.status));
+                    renderGuruView(tugasTerkumpul);
+                } else if (role === 'admin') {
+                    appContent.innerHTML = `<div id="tabs-container" class="flex border-b border-gray-200 mb-6 space-x-6"><button data-view="users" class="admin-tab py-3 px-1 font-semibold tab-active">Manajemen Pengguna</button><button data-view="tugas" class="admin-tab py-3 px-1 font-semibold text-gray-500">Pantau Tugas</button></div> <div id="admin-content">${renderSkeleton(4)}</div>`;
+                    renderAdminView(allTugas, allUsers);
+                }
+                hideLoader();
+            };
+
+            const showSiswaDashboard = () => {
+                currentFilter = 'Semua'; currentSearch = '';
+                appContent.innerHTML = `<div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                        <div class="relative w-full md:max-w-xs"><input id="search-input" type="text" placeholder="Cari tugas..." class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"><svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></div>
+                        <div id="filter-buttons" class="flex-shrink-0 bg-gray-100 p-1 rounded-xl flex items-center space-x-1">
+                            <button data-filter="Semua" class="filter-btn bg-white text-indigo-600 px-4 py-1.5 rounded-lg text-sm font-semibold">Semua</button>
+                            <button data-filter="Belum Dikerjakan" class="filter-btn text-gray-600 px-4 py-1.5 rounded-lg text-sm font-semibold">Belum Dikerjakan</button>
+                            <button data-filter="Terkirim" class="filter-btn text-gray-600 px-4 py-1.5 rounded-lg text-sm font-semibold">Terkirim</button>
+                            <button data-filter="Dinilai" class="filter-btn text-gray-600 px-4 py-1.5 rounded-lg text-sm font-semibold">Dinilai</button>
+                        </div></div><div id="task-list-container">${renderSkeleton(3)}</div>`;
+                
+                document.getElementById('search-input').addEventListener('input', debounce((e) => { currentSearch = e.target.value; renderFilteredSiswaTugas(); }, 300));
+                document.getElementById('filter-buttons').addEventListener('click', (e) => {
+                    if (e.target.classList.contains('filter-btn')) {
+                        currentFilter = e.target.dataset.filter;
+                        document.querySelectorAll('.filter-btn').forEach(btn => {
+                            btn.classList.remove('bg-white', 'text-indigo-600');
+                            btn.classList.add('text-gray-600');
+                        });
+                        e.target.classList.add('bg-white', 'text-indigo-600');
+                        renderFilteredSiswaTugas();
+                    }
+                });
+            };
+
+            // --- EVENT LISTENERS ---
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                showLoader();
+                const username = e.target.username.value;
+                const password = e.target.password.value;
+                
+                const user = allUsers.find(u => u.username === username && u.password === password);
+
+                if (user) {
+                    currentUser = user;
+                    loginPanel.classList.add('fade-out-down');
+                    setTimeout(() => {
+                        loginPanel.classList.add('hidden');
+                        showView(currentUser.role);
+                    }, 300);
+                } else {
+                    hideLoader();
+                    loginError.textContent = 'Username atau password salah.';
+                    setTimeout(() => loginError.textContent = '', 3000);
+                }
+            });
+
+            logoutBtn.addEventListener('click', () => {
+                currentUser = null;
+                appContainer.classList.add('fade-out-down');
+                setTimeout(() => {
+                    appContainer.classList.add('hidden');
+                    loginPanel.classList.remove('hidden', 'fade-out-down');
+                    loginPanel.classList.add('fade-in-up');
+                    loginForm.reset();
+                }, 300);
+            });
+
+            modalBackdrop.addEventListener('click', (e) => {
+                 if (e.target.closest('.btn-cancel') || e.target === modalBackdrop) {
+                    closeModal();
+                }
+                const form = e.target.closest('form');
+                if(!form) return;
+
+                form.onsubmit = (event) => {
+                    event.preventDefault();
+                    const formId = form.id;
+                    showLoader();
+
+                    if (formId === 'unggah-form') {
+                        const file = form.querySelector('#file-input').files[0];
+                        const tugasId = parseInt(form.dataset.tugasId);
+                        const tugas = allTugas.find(t => t.id === tugasId);
+                        if (tugas && file) {
+                            tugas.status = 'Terkirim';
+                            tugas.file = { name: file.name, url: '#' };
+                        }
+                    } else if (formId === 'komentar-form') {
+                        const tugasId = parseInt(form.dataset.tugasId);
+                        const tugas = allTugas.find(t => t.id === tugasId);
+                        if (tugas) {
+                            tugas.status = 'Dinilai';
+                            tugas.nilai = parseInt(form.querySelector('#nilai-input').value);
+                            tugas.komentarGuru = form.querySelector('#komentar-input').value || "Selesai diperiksa.";
+                        }
+                    } else if (formId === 'tambah-pengguna-form') {
+                        const username = form.querySelector('#username-input-add').value;
+                        if (allUsers.some(u => u.username === username)) {
+                            form.querySelector('#username-error').textContent = 'Username sudah ada.';
+                            hideLoader();
+                            return;
+                        }
+                        const newUser = {
+                            id: Date.now(),
+                            role: form.querySelector('#user-role-input').value,
+                            nama: form.querySelector('#nama-lengkap-input').value,
+                            username: username,
+                            password: form.querySelector('#password-input-add').value
+                        };
+                        allUsers.push(newUser);
+                    } else if (formId === 'edit-pengguna-form') {
+                        const userId = parseInt(form.dataset.userId);
+                        const user = allUsers.find(u => u.id === userId);
+                        const newUsername = form.querySelector('#username-edit').value;
+                        
+                        if (allUsers.some(u => u.username === newUsername && u.id !== userId)) {
+                           form.querySelector('#username-edit-error').textContent = 'Username sudah digunakan.';
+                           hideLoader();
+                           return;
+                        }
+
+                        if(user) {
+                           user.nama = form.querySelector('#nama-lengkap-edit').value;
+                           user.username = newUsername;
+                        }
+                    } else if (formId === 'ubah-password-form') {
+                        const userId = parseInt(form.dataset.userId);
+                        const user = allUsers.find(u => u.id === userId);
+                        if(user) {
+                            user.password = form.querySelector('#new-password-input').value;
+                        }
+                    } else if(formId === 'tambah-tugas-form'){
+                        const siswaId = parseInt(form.querySelector('#siswa-tugas-input').value);
+                        const selectedSiswa = allUsers.find(u => u.id === siswaId);
+                        if (selectedSiswa) {
+                            const newTugas = {
+                                id: Date.now(),
+                                judul: form.querySelector('#judul-tugas-input').value,
+                                mapel: form.querySelector('#mapel-tugas-input').value,
+                                deadline: new Date(form.querySelector('#deadline-tugas-input').value),
+                                siswaId,
+                                namaSiswa: selectedSiswa.nama,
+                                status: "Belum Dikerjakan",
+                                file: null, nilai: null, komentarGuru: null
+                            };
+                            allTugas.push(newTugas);
+                        }
+                    }
+                    closeModal();
+                    refreshUI(); // Re-render the view after data changes
+                }
+            });
+            
+            appContent.addEventListener('click', (e) => {
+                const targetButton = e.target.closest('button');
+                if (!targetButton) return;
+                
+                 if (targetButton.classList.contains('admin-tab')) {
+                    document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('tab-active'));
+                    targetButton.classList.add('tab-active');
+                    renderAdminView(allTugas, allUsers);
+                }
+
+                if (targetButton.classList.contains('btn-edit-pengguna')) {
+                    const userId = parseInt(targetButton.dataset.id);
+                    const user = allUsers.find(u => u.id === userId);
+                    if (user) {
+                        openModal(`<div id="edit-pengguna-modal" class="bg-white rounded-2xl p-6 w-full max-w-md">
+                            <h3 class="text-xl font-bold mb-6">Edit Pengguna</h3>
+                            <form id="edit-pengguna-form" data-user-id="${user.id}">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label for="nama-lengkap-edit" class="block text-sm font-medium">Nama Lengkap</label>
+                                        <input type="text" id="nama-lengkap-edit" class="w-full border-gray-300 rounded-xl p-3" value="${user.nama}" required>
+                                    </div>
+                                    <div>
+                                        <label for="username-edit" class="block text-sm font-medium">Username</label>
+                                        <input type="text" id="username-edit" class="w-full border-gray-300 rounded-xl p-3" value="${user.username}" required>
+                                        <p id="username-edit-error" class="text-red-500 text-xs mt-1 h-3"></p>
+                                    </div>
+                                </div>
+                                <div class="flex justify-end space-x-3 mt-6">
+                                    <button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 text-gray-700 font-medium rounded-xl">Batal</button>
+                                    <button type="submit" class="btn-primary px-5 py-2.5 text-white font-medium rounded-xl">Simpan</button>
+                                </div>
+                            </form>
+                        </div>`);
+                    }
+                }
+
+                if (targetButton.classList.contains('btn-unggah')) {
+                    const tugasId = targetButton.dataset.id;
+                    openModal(`<div id="unggah-modal" class="bg-white rounded-2xl soft-shadow p-6 w-full max-w-md"><h3 class="text-xl font-bold mb-2">Unggah Tugas</h3><form id="unggah-form" data-tugas-id="${tugasId}"><label class="block w-full cursor-pointer bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:bg-gray-100 transition"><svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span id="file-name-display" class="mt-2 block text-sm text-gray-600">Pilih file</span><input type="file" id="file-input" class="sr-only" required></label><p id="file-error" class="text-red-500 text-sm mt-2 h-4"></p><div class="flex justify-end space-x-3 mt-6"><button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 text-gray-700 rounded-xl">Batal</button><button type="submit" class="btn-primary px-5 py-2.5 text-white rounded-xl">Kirim</button></div></form></div>`);
+                    document.getElementById('file-input').onchange = (ev) => { document.getElementById('file-name-display').textContent = ev.target.files[0].name; };
+                }
+                 if (targetButton.classList.contains('btn-komentar')) {
+                    const tugasId = targetButton.dataset.id;
+                    const data = targetButton.dataset;
+                    openModal(`<div id="komentar-modal" class="bg-white rounded-2xl soft-shadow p-6 w-full max-w-md"><h3 class="text-xl font-bold mb-2">Periksa Tugas</h3><p class="text-sm text-gray-500 mb-6">Tugas dari ${data.nama}</p><div class="bg-gray-50 p-3 rounded-lg flex items-center space-x-3 border"><svg class="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg><a href="#" class="text-sm text-indigo-600">${data.file}</a></div><form id="komentar-form" data-tugas-id="${tugasId}"><div class="mt-4"><label for="nilai-input" class="block text-sm font-medium">Nilai</label><input type="number" id="nilai-input" class="w-full border-gray-300 rounded-xl p-3" value="${data.nilai || ''}" required></div><div class="mt-4"><label for="komentar-input" class="block text-sm font-medium">Komentar</label><textarea id="komentar-input" rows="4" class="w-full border-gray-300 rounded-xl p-3">${data.komentar || ''}</textarea></div><div class="flex justify-end space-x-3 mt-6"><button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 rounded-xl">Batal</button><button type="submit" class="px-5 py-2.5 bg-green-600 text-white rounded-xl">Simpan</button></div></form></div>`);
+                }
+                if (targetButton.classList.contains('btn-ubah-password')) {
+                    const userId = targetButton.dataset.id;
+                    const user = allUsers.find(u => u.id == userId);
+                    if (user) {
+                        openModal(`<div id="ubah-password-modal" class="bg-white rounded-2xl p-6 w-full max-w-md">
+                            <h3 class="text-xl font-bold mb-2">Ubah Password</h3>
+                            <p class="text-gray-600 mb-6">Untuk pengguna: <span class="font-semibold">${user.nama}</span></p>
+                            <form id="ubah-password-form" data-user-id="${user.id}">
+                                <div>
+                                    <label for="new-password-input" class="block text-sm font-medium text-gray-700">Password Baru</label>
+                                    <input type="password" id="new-password-input" class="mt-1 w-full border-gray-300 rounded-xl p-3 focus:ring-indigo-500 focus:border-indigo-500" required>
+                                </div>
+                                <div class="flex justify-end space-x-3 mt-6">
+                                    <button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 text-gray-800 font-medium rounded-xl">Batal</button>
+                                    <button type="submit" class="btn-primary px-5 py-2.5 text-white font-medium rounded-xl">Simpan Perubahan</button>
+                                </div>
+                            </form>
+                        </div>`);
+                    }
+                }
+                if (targetButton.id === 'btn-tambah-guru' || targetButton.id === 'btn-tambah-siswa') {
+                    const role = targetButton.id === 'btn-tambah-guru' ? 'guru' : 'siswa';
+                    openModal(`<div id="tambah-pengguna-modal" class="bg-white rounded-2xl p-6 w-full max-w-md"><h3 class="text-xl font-bold mb-6">Tambah ${role === 'guru' ? 'Guru' : 'Siswa'} Baru</h3><form id="tambah-pengguna-form"><input type="hidden" id="user-role-input" value="${role}"><div class="space-y-4"><div><label for="nama-lengkap-input" class="block text-sm font-medium">Nama Lengkap</label><input type="text" id="nama-lengkap-input" class="w-full border-gray-300 rounded-xl p-3" required></div><div><label for="username-input-add" class="block text-sm font-medium">Username</label><input type="text" id="username-input-add" class="w-full border-gray-300 rounded-xl p-3" required><p id="username-error" class="text-red-500 text-xs mt-1 h-3"></p></div><div><label for="password-input-add" class="block text-sm font-medium">Password Awal</label><input type="password" id="password-input-add" class="w-full border-gray-300 rounded-xl p-3" required></div></div><div class="flex justify-end space-x-3 mt-6"><button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 rounded-xl">Batal</button><button type="submit" class="btn-primary px-5 py-2.5 text-white rounded-xl">Simpan</button></div></form></div>`);
+                }
+                if(targetButton.id === 'btn-tambah-tugas'){
+                    const siswaOptions = allUsers.filter(u => u.role === 'siswa').map(s => `<option value="${s.id}">${s.nama}</option>`).join('');
+                    openModal(`<div id="tambah-tugas-modal" class="bg-white rounded-2xl p-6 w-full max-w-md"><h3 class="text-xl font-bold mb-6">Buat Tugas Baru</h3><form id="tambah-tugas-form"><div class="space-y-4"><div><label for="judul-tugas-input" class="block text-sm font-medium">Judul Tugas</label><input type="text" id="judul-tugas-input" class="w-full border-gray-300 rounded-xl p-3" required></div><div><label for="mapel-tugas-input" class="block text-sm font-medium">Mata Pelajaran</label><input type="text" id="mapel-tugas-input" class="w-full border-gray-300 rounded-xl p-3" required></div><div><label for="deadline-tugas-input" class="block text-sm font-medium">Batas Waktu</label><input type="date" id="deadline-tugas-input" class="w-full border-gray-300 rounded-xl p-3" required></div><div><label for="siswa-tugas-input" class="block text-sm font-medium">Tugaskan Untuk Siswa</label><select id="siswa-tugas-input" class="w-full border-gray-300 rounded-xl p-3">${siswaOptions}</select></div></div><div class="flex justify-end space-x-3 mt-6"><button type="button" class="btn-cancel px-5 py-2.5 bg-gray-200 rounded-xl">Batal</button><button type="submit" class="btn-primary px-5 py-2.5 text-white rounded-xl">Simpan</button></div></form></div>`);
+                }
+            });
+            
+            // --- INISIALISASI APLIKASI ---
+            function initializeApp() {
+                seedData(); // Muat data awal
+                hideLoader();
+            }
+
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
+
+
